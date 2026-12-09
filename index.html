@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oral Exam Timer</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+      /* Slate */
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+
+      /* Emerald */
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-200: #a7f3d0;
+      --emerald-300: #6ee7b7;
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --emerald-700: #047857;
+      --emerald-800: #065f46;
+      --emerald-900: #064e3b;
+
+      /* Red */
+      --red-50: #fef2f2;
+      --red-100: #fee2e2;
+      --red-200: #fecaca;
+      --red-300: #fca5a5;
+      --red-400: #f87171;
+      --red-500: #ef4444;
+      --red-700: #b91c1c;
+      --red-900: #7f1d1d;
+
+      /* Orange */
+      --orange-50: #fff7ed;
+      --orange-100: #ffedd5;
+      --orange-200: #fed7aa;
+      --orange-300: #fdba74;
+      --orange-400: #fb923c;
+      --orange-500: #f97316;
+      --orange-700: #c2410c;
+      --orange-900: #7c2d12;
+
+      /* Amber */
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-200: #fde68a;
+      --amber-300: #fcd34d;
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+      --amber-700: #b45309;
+      --amber-900: #78350f;
+
+      /* Blue */
+      --blue-50: #eff6ff;
+      --blue-100: #dbeafe;
+      --blue-200: #bfdbfe;
+      --blue-300: #93c5fd;
+      --blue-400: #60a5fa;
+      --blue-500: #3b82f6;
+      --blue-700: #1d4ed8;
+      --blue-900: #1e3a8a;
+
+      /* Purple */
+      --purple-50: #faf5ff;
+      --purple-100: #f3e8ff;
+      --purple-200: #e9d5ff;
+      --purple-300: #d8b4fe;
+      --purple-400: #c084fc;
+      --purple-500: #a855f7;
+      --purple-700: #7e22ce;
+      --purple-900: #581c87;
+
+      /* Rose */
+      --rose-100: #ffe4e6;
+      --rose-400: #fb7185;
+      --rose-500: #f43f5e;
+      --rose-700: #be123c;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--slate-100);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      color: var(--slate-700);
+    }
+
+    .card {
+      background-color: #ffffff;
+      border-radius: 0.375rem;
+      border: 1px solid var(--slate-300);
+      width: 100%;
+      max-width: 1050px;
+      aspect-ratio: 1.414;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      margin: 0 auto;
+      overflow: hidden;
+      box-shadow: 0 10px 40px -15px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Tab Bar */
+    .tab-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.25rem;
+      background-color: var(--slate-100);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 0.5rem 1rem 0;
+      overflow-x: auto;
+      flex: none;
+      scrollbar-width: thin;
+    }
+
+    .tab-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.45rem 0.75rem;
+      border-top-left-radius: 0.375rem;
+      border-top-right-radius: 0.375rem;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background-color: transparent;
+      color: var(--slate-500);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      position: relative;
+      top: 1px;
+    }
+
+    .tab-item:hover {
+      background-color: rgba(255, 255, 255, 0.6);
+      color: var(--slate-700);
+    }
+
+    .tab-item.active {
+      background-color: #ffffff;
+      color: var(--emerald-800);
+      border-color: var(--slate-200);
+      box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .tab-label {
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-rename-input {
+      width: 5.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--emerald-800);
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-300);
+      border-radius: 0.25rem;
+      padding: 0 0.25rem;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .tab-status-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+
+    .tab-status-dot.running {
+      background-color: var(--emerald-500);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .tab-status-dot.finished {
+      background-color: var(--rose-500);
+      animation: pulse 0.9s ease-in-out infinite;
+    }
+
+    .tab-close-btn {
+      width: 1.125rem;
+      height: 1.125rem;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--slate-400);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-close-btn:hover {
+      background-color: var(--slate-200);
+      color: var(--rose-700);
+    }
+
+    .tab-add-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      margin-bottom: 0.25rem;
+      margin-left: 0.125rem;
+      border-radius: 0.375rem;
+      border: none;
+      background: transparent;
+      color: var(--slate-500);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-add-btn:hover {
+      background-color: var(--slate-200);
+      color: var(--emerald-700);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex: none;
+      margin-top: 1.25rem;
+      margin-bottom: 0.75rem;
+      padding: 0 2rem;
+      position: relative;
+    }
+
+    .title-input {
+      height: 3rem;
+      width: 75%;
+      max-width: 42rem;
+      background-color: var(--emerald-800);
+      border: none;
+      border-radius: 0.25rem;
+      box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+      text-align: center;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 1.5rem;
+      letter-spacing: 0.1em;
+      outline: none;
+      transition: box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .title-input::placeholder {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .title-input:focus {
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3);
+    }
+
+    .alarm-btn {
+      position: absolute;
+      right: 2rem;
+      padding: 0.5rem;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--slate-400);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .alarm-btn:hover {
+      color: var(--emerald-700);
+      background-color: var(--emerald-50);
+      transform: scale(1.05);
+    }
+
+    .alarm-btn:active {
+      transform: scale(0.95);
+    }
+
+    .alarm-btn:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+    }
+
+    .alarm-btn .icon-enabled {
+      color: var(--emerald-700);
+    }
+
+    .alarm-btn .icon-muted {
+      color: var(--rose-400);
+    }
+
+    /* Grid Body */
+    .grid-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+      padding: 0 1rem 1.5rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+      .grid-wrapper {
+        padding: 0 2rem 1.5rem;
+      }
+    }
+
+    .exam-grid {
+      display: grid;
+      column-gap: 0;
+      row-gap: 1rem;
+      align-items: center;
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      padding-bottom: 0.5rem;
+      padding-right: 0.5rem;
+    }
+
+    .spacer-top-left {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    .col-header-input {
+      width: 100%;
+      min-width: 0;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--slate-600);
+      background-color: var(--slate-100);
+      border-radius: 0.375rem;
+      padding: 0.375rem 0.25rem;
+      border: 1px solid var(--slate-200);
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      outline: none;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .col-header-input:focus {
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+    }
+
+    .timer-header {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--slate-600);
+      background-color: var(--slate-100);
+      border-radius: 0.375rem;
+      padding: 0.375rem 0.25rem;
+      border: 1px solid var(--slate-200);
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .ctrl-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ctrl-stack.row-ctrl {
+      padding-top: 0.5rem;
+    }
+
+    .grid-ctrl-btn {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 0.25rem;
+      border: none;
+      background: transparent;
+      color: var(--slate-400);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+
+    .grid-ctrl-btn:hover {
+      background-color: var(--slate-200);
+      color: var(--slate-700);
+    }
+
+    .grid-ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .row-label {
+      text-align: center;
+      font-weight: 700;
+      color: var(--slate-700);
+      font-size: 1.25rem;
+      width: 2.5rem;
+    }
+
+    /* Seat Inputs */
+    .seat-cell {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .seat-input {
+      height: 3rem;
+      width: 100%;
+      min-width: 0;
+      display: block;
+      border-radius: 0.25rem;
+      border: 2px solid;
+      transition: all 0.2s ease;
+      padding: 0 0.25rem;
+      text-align: center;
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      font-weight: 600;
+      font-size: 1.125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      outline: none;
+    }
+
+    .seat-input::placeholder {
+      font-size: 0.875rem;
+      opacity: 0.5;
+      font-weight: 400;
+    }
+
+    /* Between-Seat Gap Slot (+ button appears on hover) */
+    .gap-slot {
+      width: 100%;
+      height: 3rem;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gap-add-btn {
+      position: absolute;
+      width: 1.375rem;
+      height: 1.375rem;
+      border-radius: 9999px;
+      border: 1.5px solid var(--slate-300);
+      background-color: #ffffff;
+      color: var(--slate-500);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(0.75);
+      transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      z-index: 25;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .gap-slot:hover .gap-add-btn,
+    .gap-add-btn:focus {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .gap-add-btn:hover {
+      background-color: var(--emerald-700);
+      border-color: var(--emerald-700);
+      color: #ffffff;
+      transform: scale(1.1);
+    }
+
+    /* Inline Timer Wrapper (fits cleanly inside its dedicated grid column) */
+    .inline-timer-wrap {
+      width: 100%;
+      padding: 0 0.375rem;
+      position: relative;
+    }
+
+    /* Timer Box */
+    .timer-box {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+      width: 100%;
+      border-radius: 0.5rem;
+      border: 2px solid;
+      overflow: hidden;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      margin: 0 auto;
+    }
+
+    .timer-box.is-inline {
+      height: 48px;
+      border-radius: 0.375rem;
+    }
+
+    .timer-progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+      background-color: rgba(0, 0, 0, 0.05);
+      pointer-events: none;
+    }
+
+    .timer-progress-fill {
+      height: 100%;
+      background-color: currentColor;
+      opacity: 0.2;
+      transition: width 1s linear;
+      pointer-events: none;
+    }
+
+    .timer-input {
+      width: 100%;
+      text-align: center;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      color: inherit;
+      z-index: 10;
+      margin: 0 auto;
+      font-family: inherit;
+    }
+
+    .timer-box.is-inline .timer-input,
+    .timer-box.is-inline .timer-span {
+      font-size: 18px;
+      padding-right: 0.75rem;
+    }
+
+    .timer-span {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      z-index: 10;
+      width: 100%;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .timer-adj-btn {
+      position: absolute;
+      right: 0;
+      width: 2rem;
+      height: 1.5rem;
+      padding: 0.375rem;
+      border: none;
+      background: transparent;
+      color: currentColor;
+      opacity: 0.4;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .timer-box.is-inline .timer-adj-btn {
+      width: 1.5rem;
+      height: 1.375rem;
+      padding: 0.2rem;
+    }
+
+    .timer-adj-btn:hover {
+      opacity: 1;
+      background-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .timer-adj-btn.plus {
+      top: 0;
+      border-top-right-radius: 0.5rem;
+      border-bottom-left-radius: 0.5rem;
+    }
+
+    .timer-adj-btn.minus {
+      bottom: 0;
+      border-bottom-right-radius: 0.5rem;
+      border-top-left-radius: 0.5rem;
+    }
+
+    /* Remove Inline Timer Button (visible on hover) */
+    .inline-remove-btn {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      width: 1.125rem;
+      height: 1.125rem;
+      border-radius: 9999px;
+      border: 1px solid var(--slate-300);
+      background-color: #ffffff;
+      color: var(--slate-500);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.15s ease, transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+      z-index: 30;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .inline-timer-wrap:hover .inline-remove-btn {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .inline-remove-btn:hover {
+      background-color: var(--rose-500);
+      border-color: var(--rose-500);
+      color: #ffffff;
+    }
+
+    /* 6-Color Row Themes */
+    .theme-red .seat-input { background-color: var(--red-50); border-color: var(--red-300); color: var(--red-900); }
+    .theme-red .seat-input:focus { border-color: var(--red-500); box-shadow: 0 0 0 2px var(--red-200); }
+    .theme-red .timer-box.state-idle { background-color: #ffffff; border-color: var(--red-300); color: var(--red-700); }
+    .theme-red .timer-box.state-active { background-color: var(--red-100); border-color: var(--red-400); color: var(--red-900); }
+
+    .theme-orange .seat-input { background-color: var(--orange-50); border-color: var(--orange-300); color: var(--orange-900); }
+    .theme-orange .seat-input:focus { border-color: var(--orange-500); box-shadow: 0 0 0 2px var(--orange-200); }
+    .theme-orange .timer-box.state-idle { background-color: #ffffff; border-color: var(--orange-300); color: var(--orange-700); }
+    .theme-orange .timer-box.state-active { background-color: var(--orange-100); border-color: var(--orange-400); color: var(--orange-900); }
+
+    .theme-amber .seat-input { background-color: var(--amber-50); border-color: var(--amber-300); color: var(--amber-900); }
+    .theme-amber .seat-input:focus { border-color: var(--amber-500); box-shadow: 0 0 0 2px var(--amber-200); }
+    .theme-amber .timer-box.state-idle { background-color: #ffffff; border-color: var(--amber-300); color: var(--amber-700); }
+    .theme-amber .timer-box.state-active { background-color: var(--amber-100); border-color: var(--amber-400); color: var(--amber-900); }
+
+    .theme-emerald .seat-input { background-color: var(--emerald-50); border-color: var(--emerald-300); color: var(--emerald-900); }
+    .theme-emerald .seat-input:focus { border-color: var(--emerald-500); box-shadow: 0 0 0 2px var(--emerald-200); }
+    .theme-emerald .timer-box.state-idle { background-color: #ffffff; border-color: var(--emerald-300); color: var(--emerald-700); }
+    .theme-emerald .timer-box.state-active { background-color: var(--emerald-100); border-color: var(--emerald-400); color: var(--emerald-900); }
+
+    .theme-blue .seat-input { background-color: var(--blue-50); border-color: var(--blue-300); color: var(--blue-900); }
+    .theme-blue .seat-input:focus { border-color: var(--blue-500); box-shadow: 0 0 0 2px var(--blue-200); }
+    .theme-blue .timer-box.state-idle { background-color: #ffffff; border-color: var(--blue-300); color: var(--blue-700); }
+    .theme-blue .timer-box.state-active { background-color: var(--blue-100); border-color: var(--blue-400); color: var(--blue-900); }
+
+    .theme-purple .seat-input { background-color: var(--purple-50); border-color: var(--purple-300); color: var(--purple-900); }
+    .theme-purple .seat-input:focus { border-color: var(--purple-500); box-shadow: 0 0 0 2px var(--purple-200); }
+    .theme-purple .timer-box.state-idle { background-color: #ffffff; border-color: var(--purple-300); color: var(--purple-700); }
+    .theme-purple .timer-box.state-active { background-color: var(--purple-100); border-color: var(--purple-400); color: var(--purple-900); }
+
+    /* Finished / Alarming Override */
+    .timer-box.state-finished {
+      background-color: var(--rose-100) !important;
+      border-color: var(--rose-500) !important;
+      color: var(--rose-700) !important;
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- Multi-Session Tab Bar -->
+    <div id="tabBar" class="tab-bar" role="tablist" aria-label="節次分頁"></div>
+
+    <!-- Header -->
+    <div class="header">
+      <input
+        id="titleInput"
+        class="title-input"
+        type="text"
+        value="考試座位表"
+        placeholder="輸入標題 (例如: 考試座位表)"
+      />
+      <button id="alarmToggleBtn" class="alarm-btn" title="關閉鬧鐘" aria-label="切換鬧鐘音效"></button>
+    </div>
+
+    <!-- Scrollable Grid Area -->
+    <div class="grid-wrapper">
+      <div id="examGrid" class="exam-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'oral_exam_timer_tabs_v1';
+    const THEMES = ['red', 'orange', 'amber', 'emerald', 'blue', 'purple'];
+
+    // SVG Icons (Lucide)
+    const ICON_VOLUME_2 = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="icon-enabled">
+        <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>
+        <path d="M16 9a5 5 0 0 1 0 6"/>
+        <path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>
+      </svg>`;
+
+    const ICON_VOLUME_X = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="icon-muted">
+        <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>
+        <line x1="22" x2="16" y1="9" y2="15"/>
+        <line x1="16" x2="22" y1="9" y2="15"/>
+      </svg>`;
+
+    const ICON_PLUS_16 = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/><path d="M12 5v14"/>
+      </svg>`;
+
+    const ICON_MINUS_16 = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/>
+      </svg>`;
+
+    const ICON_PLUS_14 = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/><path d="M12 5v14"/>
+      </svg>`;
+
+    const ICON_MINUS_14 = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/>
+      </svg>`;
+
+    const ICON_PLUS_12 = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14"/><path d="M12 5v14"/>
+      </svg>`;
+
+    const ICON_X_12 = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+      </svg>`;
+
+    const ICON_X_10 = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+      </svg>`;
+
+    // Web Audio API Alarm Sound
+    let audioCtx = null;
+    function playAlarmSound() {
+      if (!appState.alarmEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const freqs = [880, 1108.73, 1318.51];
+        freqs.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.16 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.16);
+          osc.stop(now + idx * 0.16 + 0.36);
+        });
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    function createTimerObj(defaultSeconds = 300) {
+      return {
+        seconds: defaultSeconds,
+        totalSeconds: defaultSeconds,
+        status: 'idle', // 'idle' | 'running' | 'paused' | 'finished'
+      };
+    }
+
+    function createSessionTab(name, templateTab = null) {
+      const columns = templateTab
+        ? [...templateTab.columns]
+        : ['101室', '102室', '103室', '104室', '105室', '106室'];
+      const rowCount = templateTab ? templateTab.rows.length : 5;
+      return {
+        id: 'tab_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        name,
+        title: templateTab ? templateTab.title : '考試座位表',
+        columns,
+        rows: Array.from({ length: rowCount }, (_, i) => ({
+          id: i + 1,
+          seats: Array(columns.length).fill(''),
+          timer: createTimerObj(300),
+          inlineTimers: {}, // key: afterColIdx (0..numCols-2) -> timerObj
+        }))
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.tabs) && parsed.tabs.length > 0) {
+            parsed.tabs.forEach((tab) => {
+              tab.rows.forEach((row) => {
+                if (!row.inlineTimers) row.inlineTimers = {};
+                if (row.timer.status === 'running') row.timer.status = 'paused';
+                Object.values(row.inlineTimers).forEach((t) => {
+                  if (t.status === 'running') t.status = 'paused';
+                });
+              });
+            });
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // Fallback to default state
+      }
+      const firstTab = createSessionTab('第 1 節');
+      return {
+        alarmEnabled: true,
+        activeTabId: firstTab.id,
+        nextTabNum: 2,
+        tabs: [firstTab],
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    const appState = loadState();
+    let renamingTabId = null;
+
+    function getActiveTab() {
+      return appState.tabs.find((t) => t.id === appState.activeTabId) || appState.tabs[0];
+    }
+
+    function getRowLetter(index) {
+      let n = index;
+      let label = '';
+      do {
+        label = String.fromCharCode(65 + (n % 26)) + label;
+        n = Math.floor(n / 26) - 1;
+      } while (n >= 0);
+      return label;
+    }
+
+    function formatTime(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function parseTimeInput(raw, fallbackSeconds) {
+      const trimmed = raw.trim();
+      if (!trimmed) return 0;
+      if (/^\d+$/.test(trimmed)) {
+        return parseInt(trimmed, 10) * 60;
+      }
+      const match = trimmed.match(/^(\d+):(\d{1,2})$/);
+      if (match) {
+        const m = parseInt(match[1], 10);
+        const s = parseInt(match[2], 10);
+        if (s < 60) return m * 60 + s;
+      }
+      return fallbackSeconds;
+    }
+
+    // Helper to get timer object by key: "rowIdx:main" or "rowIdx:inline:colIdx"
+    function getTimerByKey(tab, timerKey) {
+      const parts = timerKey.split(':');
+      const rowIdx = parseInt(parts[0], 10);
+      const row = tab.rows[rowIdx];
+      if (!row) return null;
+      if (parts[1] === 'main') return row.timer;
+      if (parts[1] === 'inline') return row.inlineTimers?.[parts[2]] || null;
+      return null;
+    }
+
+    function getAllTimersInRow(row) {
+      const list = [{ key: 'main', timer: row.timer }];
+      if (row.inlineTimers) {
+        Object.entries(row.inlineTimers).forEach(([colIdx, timer]) => {
+          list.push({ key: `inline:${colIdx}`, timer });
+        });
+      }
+      return list;
+    }
+
+    // Header Title Input
+    const titleInput = document.getElementById('titleInput');
+    titleInput.addEventListener('input', (e) => {
+      const tab = getActiveTab();
+      tab.title = e.target.value;
+      saveState();
+    });
+
+    // Alarm Toggle
+    const alarmToggleBtn = document.getElementById('alarmToggleBtn');
+    function renderAlarmButton() {
+      alarmToggleBtn.innerHTML = appState.alarmEnabled ? ICON_VOLUME_2 : ICON_VOLUME_X;
+      alarmToggleBtn.title = appState.alarmEnabled ? '關閉鬧鐘' : '開啟鬧鐘';
+    }
+    alarmToggleBtn.addEventListener('click', () => {
+      appState.alarmEnabled = !appState.alarmEnabled;
+      renderAlarmButton();
+      saveState();
+    });
+
+    // Tab Bar Rendering
+    const tabBar = document.getElementById('tabBar');
+
+    function getTabTimerStatus(tab) {
+      let hasRunning = false;
+      for (const row of tab.rows) {
+        for (const { timer } of getAllTimersInRow(row)) {
+          if (timer.status === 'finished') return 'finished';
+          if (timer.status === 'running') hasRunning = true;
+        }
+      }
+      return hasRunning ? 'running' : 'idle';
+    }
+
+    function renderTabs() {
+      tabBar.innerHTML = '';
+
+      appState.tabs.forEach((tab) => {
+        const isActive = tab.id === appState.activeTabId;
+        const tabEl = document.createElement('div');
+        tabEl.className = `tab-item${isActive ? ' active' : ''}`;
+        tabEl.role = 'tab';
+        tabEl.setAttribute('aria-selected', String(isActive));
+        tabEl.title = '單按切換分頁 | 雙按重新命名';
+
+        const timerStatus = getTabTimerStatus(tab);
+        if (timerStatus !== 'idle') {
+          const dot = document.createElement('span');
+          dot.className = `tab-status-dot ${timerStatus}`;
+          dot.title = timerStatus === 'finished' ? '有計時器時間到' : '計時進行中';
+          tabEl.appendChild(dot);
+        }
+
+        if (renamingTabId === tab.id) {
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.className = 'tab-rename-input';
+          input.value = tab.name;
+          const finishRename = () => {
+            const val = input.value.trim();
+            if (val) tab.name = val;
+            renamingTabId = null;
+            saveState();
+            renderTabs();
+          };
+          input.addEventListener('blur', finishRename);
+          input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') finishRename();
+            if (e.key === 'Escape') {
+              renamingTabId = null;
+              renderTabs();
+            }
+          });
+          input.addEventListener('click', (e) => e.stopPropagation());
+          tabEl.appendChild(input);
+          setTimeout(() => {
+            input.focus();
+            input.select();
+          }, 0);
+        } else {
+          const label = document.createElement('span');
+          label.className = 'tab-label';
+          label.textContent = tab.name;
+          tabEl.appendChild(label);
+        }
+
+        if (appState.tabs.length > 1) {
+          const closeBtn = document.createElement('button');
+          closeBtn.className = 'tab-close-btn';
+          closeBtn.title = '關閉此分頁';
+          closeBtn.innerHTML = ICON_X_12;
+          closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeTab(tab.id);
+          });
+          tabEl.appendChild(closeBtn);
+        }
+
+        tabEl.addEventListener('click', () => {
+          if (appState.activeTabId !== tab.id) {
+            appState.activeTabId = tab.id;
+            renamingTabId = null;
+            saveState();
+            renderAll();
+          }
+        });
+
+        tabEl.addEventListener('dblclick', (e) => {
+          e.stopPropagation();
+          renamingTabId = tab.id;
+          renderTabs();
+        });
+
+        tabBar.appendChild(tabEl);
+      });
+
+      const addTabBtn = document.createElement('button');
+      addTabBtn.className = 'tab-add-btn';
+      addTabBtn.title = '新增節次分頁';
+      addTabBtn.innerHTML = ICON_PLUS_16;
+      addTabBtn.addEventListener('click', () => {
+        const current = getActiveTab();
+        const newTab = createSessionTab(`第 ${appState.nextTabNum++} 節`, current);
+        appState.tabs.push(newTab);
+        appState.activeTabId = newTab.id;
+        saveState();
+        renderAll();
+        tabBar.scrollLeft = tabBar.scrollWidth;
+      });
+      tabBar.appendChild(addTabBtn);
+    }
+
+    function closeTab(tabId) {
+      if (appState.tabs.length <= 1) return;
+      const idx = appState.tabs.findIndex((t) => t.id === tabId);
+      if (idx === -1) return;
+
+      const tab = appState.tabs[idx];
+      const hasStudents = tab.rows.some((r) => r.seats.some((s) => s.trim() !== ''));
+      const isRunning = getTabTimerStatus(tab) === 'running';
+      if ((hasStudents || isRunning) && !confirm(`確定要關閉「${tab.name}」嗎？`)) {
+        return;
+      }
+
+      appState.tabs.splice(idx, 1);
+      if (appState.activeTabId === tabId) {
+        const nextIdx = Math.min(idx, appState.tabs.length - 1);
+        appState.activeTabId = appState.tabs[nextIdx].id;
+      }
+      saveState();
+      renderAll();
+    }
+
+    // Global 1-second tick for ALL timers (main + inline) across ALL tabs
+    setInterval(() => {
+      let tabStatusChanged = false;
+      appState.tabs.forEach((tab) => {
+        const isActive = tab.id === appState.activeTabId;
+        tab.rows.forEach((row, rowIdx) => {
+          getAllTimersInRow(row).forEach(({ key, timer }) => {
+            if (timer.status === 'running') {
+              const fullKey = `${rowIdx}:${key}`;
+              if (timer.seconds > 1) {
+                timer.seconds -= 1;
+                if (isActive) updateTimerDOM(fullKey);
+              } else {
+                timer.seconds = 0;
+                timer.status = 'finished';
+                playAlarmSound();
+                if (isActive) updateTimerDOM(fullKey);
+                tabStatusChanged = true;
+              }
+            }
+          });
+        });
+      });
+      if (tabStatusChanged) {
+        renderTabs();
+        saveState();
+      }
+    }, 1000);
+
+    function updateTimerDOM(timerKey) {
+      const tab = getActiveTab();
+      const t = getTimerByKey(tab, timerKey);
+      const box = document.querySelector(`.timer-box[data-timer-key="${timerKey}"]`);
+      if (!box || !t) return;
+
+      box.classList.remove('state-idle', 'state-active', 'state-finished');
+      if (t.status === 'idle') {
+        box.classList.add('state-idle');
+      } else if (t.status === 'finished') {
+        box.classList.add('state-finished');
+      } else {
+        box.classList.add('state-active');
+      }
+
+      let track = box.querySelector('.timer-progress-track');
+      if (t.status === 'running') {
+        if (!track) {
+          track = document.createElement('div');
+          track.className = 'timer-progress-track';
+          const fill = document.createElement('div');
+          fill.className = 'timer-progress-fill';
+          track.appendChild(fill);
+          box.prepend(track);
+        }
+        const pct = t.totalSeconds > 0 ? Math.max(0, Math.min(100, (t.seconds / t.totalSeconds) * 100)) : 0;
+        track.querySelector('.timer-progress-fill').style.width = `${pct}%`;
+      } else if (track) {
+        track.remove();
+      }
+
+      const existingInput = box.querySelector('.timer-input');
+      const existingSpan = box.querySelector('.timer-span');
+
+      if (t.status === 'idle') {
+        if (existingSpan) existingSpan.remove();
+        if (existingInput) {
+          if (document.activeElement !== existingInput) {
+            existingInput.value = formatTime(t.seconds);
+          }
+        } else {
+          box.appendChild(createTimerInput(timerKey));
+        }
+      } else {
+        if (existingInput) existingInput.remove();
+        if (existingSpan) {
+          existingSpan.textContent = formatTime(t.seconds);
+        } else {
+          const span = document.createElement('span');
+          span.className = 'timer-span';
+          span.textContent = formatTime(t.seconds);
+          box.appendChild(span);
+        }
+      }
+    }
+
+    function createTimerInput(timerKey) {
+      const tab = getActiveTab();
+      const t = getTimerByKey(tab, timerKey);
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'timer-input';
+      input.value = formatTime(t.seconds);
+
+      const commit = () => {
+        const parsed = parseTimeInput(input.value, t.seconds);
+        t.seconds = parsed;
+        t.totalSeconds = parsed;
+        input.value = formatTime(parsed);
+        saveState();
+      };
+
+      input.addEventListener('blur', commit);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          commit();
+          input.blur();
+        }
+      });
+      return input;
+    }
+
+    function adjustTimerMinutes(timerKey, deltaMinutes) {
+      const tab = getActiveTab();
+      const t = getTimerByKey(tab, timerKey);
+      if (!t) return;
+      const deltaSec = deltaMinutes * 60;
+
+      if (t.status === 'idle') {
+        const next = Math.max(0, t.seconds + deltaSec);
+        t.seconds = next;
+        t.totalSeconds = next;
+      } else if (t.status === 'running' || t.status === 'paused') {
+        const next = t.seconds + deltaSec;
+        if (next <= 0) {
+          t.seconds = 0;
+          t.status = 'finished';
+          playAlarmSound();
+        } else {
+          t.seconds = next;
+          if (next > t.totalSeconds) {
+            t.totalSeconds = next;
+          }
+        }
+      } else if (t.status === 'finished') {
+        if (deltaSec > 0) {
+          t.seconds = deltaSec;
+          t.totalSeconds = deltaSec;
+          t.status = 'idle';
+        }
+      }
+      updateTimerDOM(timerKey);
+      renderTabs();
+      saveState();
+    }
+
+    function handleTimerSingleClick(timerKey) {
+      const tab = getActiveTab();
+      const t = getTimerByKey(tab, timerKey);
+      if (!t) return;
+
+      if (t.status === 'idle') {
+        if (t.seconds <= 0) return;
+        t.totalSeconds = t.seconds;
+        t.status = 'running';
+      } else if (t.status === 'running') {
+        t.status = 'paused';
+      } else if (t.status === 'paused') {
+        if (t.seconds > 0) {
+          t.status = 'running';
+        }
+      }
+      updateTimerDOM(timerKey);
+      renderTabs();
+      saveState();
+    }
+
+    function handleTimerDoubleClick(timerKey) {
+      const tab = getActiveTab();
+      const t = getTimerByKey(tab, timerKey);
+      if (!t) return;
+      t.seconds = 0;
+      t.totalSeconds = 0;
+      t.status = 'idle';
+      updateTimerDOM(timerKey);
+      renderTabs();
+      saveState();
+    }
+
+    function buildTimerBox(timerKey, isInline = false) {
+      const timerBox = document.createElement('div');
+      timerBox.className = `timer-box${isInline ? ' is-inline' : ''}`;
+      timerBox.dataset.timerKey = timerKey;
+      timerBox.title = '單按：開始/暫停 | 雙按：重設為0';
+
+      const plusBtn = document.createElement('button');
+      plusBtn.className = 'timer-adj-btn plus';
+      plusBtn.title = '加 1 分鐘';
+      plusBtn.innerHTML = ICON_PLUS_14;
+      plusBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        adjustTimerMinutes(timerKey, 1);
+      });
+      plusBtn.addEventListener('dblclick', (e) => e.stopPropagation());
+
+      const minusBtn = document.createElement('button');
+      minusBtn.className = 'timer-adj-btn minus';
+      minusBtn.title = '減 1 分鐘';
+      minusBtn.innerHTML = ICON_MINUS_14;
+      minusBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        adjustTimerMinutes(timerKey, -1);
+      });
+      minusBtn.addEventListener('dblclick', (e) => e.stopPropagation());
+
+      timerBox.appendChild(plusBtn);
+      timerBox.appendChild(minusBtn);
+
+      timerBox.addEventListener('click', (e) => {
+        if (e.target.closest('.timer-adj-btn')) return;
+        handleTimerSingleClick(timerKey);
+      });
+
+      timerBox.addEventListener('dblclick', (e) => {
+        if (e.target.closest('.timer-adj-btn')) return;
+        handleTimerDoubleClick(timerKey);
+      });
+
+      return timerBox;
+    }
+
+    // Multi-cell Paste Support (Excel / Google Sheets TSV)
+    function handleSeatPaste(e, startRowIdx, startColIdx) {
+      const text = (e.clipboardData || window.clipboardData).getData('text');
+      if (!text || (!text.includes('\t') && !text.includes('\n'))) {
+        return;
+      }
+      e.preventDefault();
+      const tab = getActiveTab();
+      const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+      if (lines.length > 0 && lines[lines.length - 1] === '') {
+        lines.pop();
+      }
+
+      lines.forEach((line, rOffset) => {
+        const targetRowIdx = startRowIdx + rOffset;
+        while (tab.rows.length <= targetRowIdx) {
+          tab.rows.push({
+            id: tab.rows.length + 1,
+            seats: Array(tab.columns.length).fill(''),
+            timer: createTimerObj(300),
+            inlineTimers: {},
+          });
+        }
+        const cells = line.split('\t');
+        cells.forEach((cellVal, cOffset) => {
+          const targetColIdx = startColIdx + cOffset;
+          if (targetColIdx < tab.columns.length) {
+            tab.rows[targetRowIdx].seats[targetColIdx] = cellVal.trim().slice(0, 6);
+          }
+        });
+      });
+
+      saveState();
+      renderGrid();
+    }
+
+    // Full Grid Render for Active Tab
+    const examGrid = document.getElementById('examGrid');
+
+    function renderGrid() {
+      const tab = getActiveTab();
+      titleInput.value = tab.title;
+
+      const numCols = tab.columns.length;
+      examGrid.innerHTML = '';
+
+      // Detect which between-seat slots have an inline timer in ANY row
+      const activeInlineCols = new Set();
+      tab.rows.forEach((row) => {
+        if (row.inlineTimers) {
+          Object.keys(row.inlineTimers).forEach((k) => {
+            const idx = parseInt(k, 10);
+            if (!Number.isNaN(idx) && idx >= 0 && idx < numCols - 1) {
+              activeInlineCols.add(idx);
+            }
+          });
+        }
+      });
+
+      // Build unified grid-template-columns so ALL rows & headers stay perfectly aligned
+      // [RowLabel 40px] [Gap 12px] ([Seat minmax(64px,1fr)] [Gap 12px | InlineTimer 104px])* [Gap 12px] [ColCtrl 32px] [Gap 12px] [MainTimer 120px]
+      const colTracks = ['40px', '12px'];
+      for (let colIdx = 0; colIdx < numCols; colIdx++) {
+        colTracks.push('minmax(64px, 1fr)');
+        if (colIdx < numCols - 1) {
+          colTracks.push(activeInlineCols.has(colIdx) ? '104px' : '12px');
+        }
+      }
+      colTracks.push('12px', '32px', '12px', '120px');
+      examGrid.style.gridTemplateColumns = colTracks.join(' ');
+      const totalGridCols = colTracks.length;
+
+      // 1. Header Row
+      const topLeftSpacer = document.createElement('div');
+      topLeftSpacer.className = 'spacer-top-left';
+      examGrid.appendChild(topLeftSpacer);
+      examGrid.appendChild(document.createElement('div')); // 12px gap
+
+      tab.columns.forEach((colName, colIdx) => {
+        const colInput = document.createElement('input');
+        colInput.type = 'text';
+        colInput.className = 'col-header-input';
+        colInput.value = colName;
+        colInput.addEventListener('input', (e) => {
+          tab.columns[colIdx] = e.target.value;
+          saveState();
+        });
+        examGrid.appendChild(colInput);
+
+        if (colIdx < numCols - 1) {
+          examGrid.appendChild(document.createElement('div')); // gap or inline-timer header spacer
+        }
+      });
+
+      examGrid.appendChild(document.createElement('div')); // 12px gap
+
+      // Column +/- buttons
+      const colCtrlStack = document.createElement('div');
+      colCtrlStack.className = 'ctrl-stack';
+
+      const addColBtn = document.createElement('button');
+      addColBtn.className = 'grid-ctrl-btn';
+      addColBtn.title = '增加直行';
+      addColBtn.innerHTML = ICON_PLUS_16;
+      addColBtn.addEventListener('click', () => {
+        const nextRoomNum = 101 + tab.columns.length;
+        tab.columns.push(`${nextRoomNum}室`);
+        tab.rows.forEach((r) => r.seats.push(''));
+        saveState();
+        renderGrid();
+      });
+
+      const removeColBtn = document.createElement('button');
+      removeColBtn.className = 'grid-ctrl-btn';
+      removeColBtn.title = '減少直行';
+      removeColBtn.innerHTML = ICON_MINUS_16;
+      removeColBtn.addEventListener('click', () => {
+        if (tab.columns.length <= 1) return;
+        tab.columns.pop();
+        tab.rows.forEach((r) => {
+          r.seats.pop();
+          if (r.inlineTimers) {
+            delete r.inlineTimers[String(tab.columns.length - 1)];
+          }
+        });
+        saveState();
+        renderGrid();
+        renderTabs();
+      });
+
+      colCtrlStack.appendChild(addColBtn);
+      colCtrlStack.appendChild(removeColBtn);
+      examGrid.appendChild(colCtrlStack);
+
+      examGrid.appendChild(document.createElement('div')); // 12px gap
+
+      // Timer Header
+      const timerHeader = document.createElement('div');
+      timerHeader.className = 'timer-header';
+      timerHeader.textContent = '計時器';
+      examGrid.appendChild(timerHeader);
+
+      // 2. Data Rows
+      tab.rows.forEach((row, rowIdx) => {
+        if (!row.inlineTimers) row.inlineTimers = {};
+        const themeName = `theme-${THEMES[rowIdx % THEMES.length]}`;
+
+        // Row Letter
+        const rowLabel = document.createElement('div');
+        rowLabel.className = 'row-label';
+        rowLabel.textContent = getRowLetter(rowIdx);
+        examGrid.appendChild(rowLabel);
+        examGrid.appendChild(document.createElement('div')); // 12px gap
+
+        const keysToSync = [];
+
+        for (let colIdx = 0; colIdx < numCols; colIdx++) {
+          const seatCell = document.createElement('div');
+          seatCell.className = `seat-cell ${themeName}`;
+
+          const seatInput = document.createElement('input');
+          seatInput.type = 'text';
+          seatInput.className = 'seat-input';
+          seatInput.placeholder = '學號';
+          seatInput.maxLength = 6;
+          seatInput.value = row.seats[colIdx] || '';
+          seatInput.addEventListener('input', (e) => {
+            row.seats[colIdx] = e.target.value;
+            saveState();
+          });
+          seatInput.addEventListener('paste', (e) => handleSeatPaste(e, rowIdx, colIdx));
+          seatCell.appendChild(seatInput);
+          examGrid.appendChild(seatCell);
+
+          // Between-seat slot after colIdx
+          if (colIdx < numCols - 1) {
+            const slotKey = String(colIdx);
+            if (row.inlineTimers[slotKey]) {
+              const inlineKey = `${rowIdx}:inline:${slotKey}`;
+              const wrap = document.createElement('div');
+              wrap.className = `inline-timer-wrap ${themeName}`;
+
+              const removeBtn = document.createElement('button');
+              removeBtn.className = 'inline-remove-btn';
+              removeBtn.title = '移除此計時器';
+              removeBtn.innerHTML = ICON_X_10;
+              removeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                delete row.inlineTimers[slotKey];
+                saveState();
+                renderGrid();
+                renderTabs();
+              });
+
+              const inlineBox = buildTimerBox(inlineKey, true);
+              wrap.appendChild(removeBtn);
+              wrap.appendChild(inlineBox);
+              examGrid.appendChild(wrap);
+              keysToSync.push(inlineKey);
+            } else {
+              const gapSlot = document.createElement('div');
+              gapSlot.className = 'gap-slot';
+
+              const addBtn = document.createElement('button');
+              addBtn.className = 'gap-add-btn';
+              addBtn.title = '在此插入計時器';
+              addBtn.innerHTML = ICON_PLUS_12;
+              addBtn.addEventListener('click', () => {
+                row.inlineTimers[slotKey] = createTimerObj(300);
+                saveState();
+                renderGrid();
+              });
+
+              gapSlot.appendChild(addBtn);
+              examGrid.appendChild(gapSlot);
+            }
+          }
+        }
+
+        examGrid.appendChild(document.createElement('div')); // 12px gap
+        examGrid.appendChild(document.createElement('div')); // Empty spacer under column +/-
+        examGrid.appendChild(document.createElement('div')); // 12px gap
+
+        // Default Row Timer Widget
+        const mainKey = `${rowIdx}:main`;
+        const timerWrapper = document.createElement('div');
+        timerWrapper.className = themeName;
+        timerWrapper.appendChild(buildTimerBox(mainKey, false));
+        examGrid.appendChild(timerWrapper);
+        keysToSync.push(mainKey);
+
+        keysToSync.forEach((k) => updateTimerDOM(k));
+      });
+
+      // 3. Footer Row +/- Controls
+      const rowCtrlStack = document.createElement('div');
+      rowCtrlStack.className = 'ctrl-stack row-ctrl';
+
+      const addRowBtn = document.createElement('button');
+      addRowBtn.className = 'grid-ctrl-btn';
+      addRowBtn.title = '增加橫行';
+      addRowBtn.innerHTML = ICON_PLUS_16;
+      addRowBtn.addEventListener('click', () => {
+        tab.rows.push({
+          id: tab.rows.length + 1,
+          seats: Array(tab.columns.length).fill(''),
+          timer: createTimerObj(0),
+          inlineTimers: {},
+        });
+        saveState();
+        renderGrid();
+      });
+
+      const removeRowBtn = document.createElement('button');
+      removeRowBtn.className = 'grid-ctrl-btn';
+      removeRowBtn.title = '減少橫行';
+      removeRowBtn.innerHTML = ICON_MINUS_16;
+      removeRowBtn.addEventListener('click', () => {
+        if (tab.rows.length <= 1) return;
+        tab.rows.pop();
+        saveState();
+        renderGrid();
+        renderTabs();
+      });
+
+      rowCtrlStack.appendChild(addRowBtn);
+      rowCtrlStack.appendChild(removeRowBtn);
+      examGrid.appendChild(rowCtrlStack);
+
+      const footerSpacer = document.createElement('div');
+      footerSpacer.style.gridColumn = `span ${totalGridCols - 1}`;
+      examGrid.appendChild(footerSpacer);
+    }
+
+    function renderAll() {
+      renderAlarmButton();
+      renderTabs();
+      renderGrid();
+    }
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
