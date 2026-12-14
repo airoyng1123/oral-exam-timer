@@ -1,0 +1,11 @@
+{
+  "cross-ai-handoff-sync": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./hooks/check-handoff-sync.mjs --platform antigravity",
+        "timeout": 10
+      }
+    ]
+  }
+}
